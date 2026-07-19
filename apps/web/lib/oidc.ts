@@ -1,10 +1,26 @@
 import { createHash } from "node:crypto";
-import { oidcIssuer } from "./runtime-config";
+import {
+  createRemoteJWKSet,
+  jwtVerify,
+  type JWTPayload,
+  type JWTVerifyGetKey,
+} from "jose";
+import {
+  oidcClientId,
+  oidcIssuer,
+  oidcJwksUri,
+} from "./runtime-config";
 
 export interface OidcDiscovery {
   authorization_endpoint: string;
   token_endpoint: string;
   end_session_endpoint?: string;
+}
+
+export interface IdentityTokenVerificationOptions {
+  issuer?: string;
+  audience?: string;
+  key?: CryptoKey | Uint8Array | JWTVerifyGetKey;
 }
 
 export async function discoverOidc(): Promise<OidcDiscovery> {
@@ -30,4 +46,23 @@ export async function discoverOidc(): Promise<OidcDiscovery> {
 
 export function pkceChallenge(verifier: string): string {
   return createHash("sha256").update(verifier, "utf8").digest("base64url");
+}
+
+export async function verifyIdentityToken(
+  token: string,
+  expectedNonce: string,
+  options: IdentityTokenVerificationOptions = {},
+): Promise<JWTPayload & { sub: string }> {
+  const issuer = options.issuer ?? oidcIssuer();
+  const audience = options.audience ?? oidcClientId();
+  const key =
+    options.key ?? createRemoteJWKSet(new URL(oidcJwksUri()));
+  const verified = await jwtVerify(token, key, { issuer, audience });
+  if (typeof verified.payload.sub !== "string" || !verified.payload.sub) {
+    throw new Error("OIDC identity token is missing sub");
+  }
+  if (verified.payload.nonce !== expectedNonce) {
+    throw new Error("OIDC identity nonce is invalid");
+  }
+  return verified.payload as JWTPayload & { sub: string };
 }

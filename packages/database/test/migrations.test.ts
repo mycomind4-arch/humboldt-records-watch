@@ -25,8 +25,23 @@ describe("database migrations", () => {
       "document_captures","normalized_records","record_observations","change_events","audit_events",
     ]) expect(names.has(table)).toBe(true);
 
+    for (const signature of [
+      "public.resolve_provisioned_user(text)",
+      "public.list_schedulable_tenants()",
+      "public.list_queue_tenants(text)",
+    ]) {
+      expect(
+        (await pool.query<{ name: string | null }>("select to_regprocedure($1) as name", [signature]))
+          .rows[0]?.name,
+      ).not.toBeNull();
+    }
+
     await migrateDown(pool);
     expect((await pool.query("select to_regclass('public.sources') as name")).rows[0]?.name).toBeNull();
+    expect(
+      (await pool.query("select to_regprocedure('public.resolve_provisioned_user(text)') as name"))
+        .rows[0]?.name,
+    ).toBeNull();
     await migrate(pool);
     expect((await pool.query("select to_regclass('public.sources') as name")).rows[0]?.name).toBe("sources");
   });

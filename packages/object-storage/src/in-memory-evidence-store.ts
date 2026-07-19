@@ -28,7 +28,12 @@ export class InMemoryEvidenceStore implements EvidenceStore {
     const quarantine = this.#objects.get(input.quarantineKey);
     if (!quarantine || quarantine.state !== "quarantine") throw new Error("quarantine object not found");
     if (quarantine.sha256 !== input.expectedSha256) throw new Error("quarantine hash mismatch");
-    const key = validatedKey(input);
+    const key = validatedKey({
+      tenantId: input.tenantId,
+      sourceId: input.sourceId,
+      sha256: input.expectedSha256,
+      extension: input.extension,
+    });
     const existing = this.#objects.get(key);
     if (existing) {
       if (existing.sha256 !== input.expectedSha256) throw new Error("validated key collision");

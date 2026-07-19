@@ -52,7 +52,12 @@ export class S3EvidenceStore implements EvidenceStore {
     const bytes = Buffer.from(await source.Body.transformToByteArray());
     const sha256 = createHash("sha256").update(bytes).digest("hex");
     if (sha256 !== input.expectedSha256) throw new Error("quarantine hash mismatch");
-    const key = validatedKey(input);
+    const key = validatedKey({
+      tenantId: input.tenantId,
+      sourceId: input.sourceId,
+      sha256: input.expectedSha256,
+      extension: input.extension,
+    });
     try {
       await this.client.send(new PutObjectCommand({
         Bucket: this.bucket,

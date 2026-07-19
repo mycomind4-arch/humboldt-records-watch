@@ -1,12 +1,11 @@
 import { OidcAccessTokenVerifier } from "@records-watch/auth";
 import { loadEnv } from "@records-watch/config";
-import { createPool, migrate } from "@records-watch/database";
+import { createPool } from "@records-watch/database";
 import { buildApp, PostgresApiRepository } from "./app.js";
 
 export async function startServer(): Promise<void> {
   const env = loadEnv(process.env);
   const pool = createPool(env.DATABASE_URL);
-  await migrate(pool);
   const app = buildApp({
     verifier: new OidcAccessTokenVerifier(
       pool,

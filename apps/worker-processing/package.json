@@ -20,6 +20,8 @@
     "pg": "^8.16.3"
   },
   "devDependencies": {
+    "@records-watch/app-worker-http": "workspace:*",
+    "@records-watch/object-storage": "workspace:*",
     "@types/pg": "^8.15.0"
   }
 }

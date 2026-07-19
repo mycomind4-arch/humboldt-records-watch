@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<rss version="2.0">
+  <channel>
+    <title>Humboldt Zoning Administrator</title>
+    <link>https://humboldtgov.org/AgendaCenter</link>
+    <description>Official public agenda postings</description>
+    <item>
+      <guid isPermaLink="false">za-2026-07-17</guid>
+      <title>Revised Zoning Administrator Agenda - July 17, 2026</title>
+      <link>https://humboldtgov.org/AgendaCenter/ViewFile/Agenda/_07172026-2201</link>
+      <pubDate>Fri, 10 Jul 2026 16:30:00 -0700</pubDate>
+      <description><![CDATA[
+        Meeting Date: July 17, 2026.
+        <a href="/AgendaCenter/ViewFile/Agenda/_07172026-2201">Agenda PDF</a>
+        <a href="https://humboldtgov.org/AgendaCenter/ViewFile/AgendaPacket/_07172026-2201">Agenda Packet</a>
+        <a href="https://humboldtgov.org/DocumentCenter/View/99999/Staff-Report">Staff Report</a>
+      ]]></description>
+    </item>
+    <item>
+      <guid isPermaLink="false">za-2026-08-07-amended</guid>
+      <title>Amended Zoning Administrator Agenda - August 7, 2026</title>
+      <link>https://humboldtgov.org/AgendaCenter/ViewFile/Agenda/_08072026-2202</link>
+      <pubDate>Mon, 03 Aug 2026 09:15:00 -0700</pubDate>
+      <description><![CDATA[
+        <a href="https://www.humboldtgov.org/AgendaCenter/ViewFile/Agenda/_08072026-2202">Amended Agenda</a>
+      ]]></description>
+    </item>
+  </channel>
+</rss>

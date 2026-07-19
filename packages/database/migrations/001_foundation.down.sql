@@ -1,0 +1,12 @@
+drop table if exists audit_events cascade;
+drop table if exists change_events cascade;
+drop table if exists record_observations cascade;
+drop table if exists normalized_records cascade;
+drop table if exists document_captures cascade;
+drop table if exists raw_observations cascade;
+drop table if exists search_runs cascade;
+drop table if exists search_jobs cascade;
+drop table if exists sources cascade;
+drop table if exists users cascade;
+drop table if exists tenants cascade;
+drop function if exists reject_immutable_mutation();

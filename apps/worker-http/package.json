@@ -1,0 +1,26 @@
+{
+  "name": "@records-watch/app-worker-http",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "exports": { ".": "./src/index.ts" },
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "start": "node dist/main.js",
+    "test": "vitest run",
+    "typecheck": "tsc -p tsconfig.json --noEmit"
+  },
+  "dependencies": {
+    "@aws-sdk/client-s3": "^3.850.0",
+    "@records-watch/adapter-agendas": "workspace:*",
+    "@records-watch/config": "workspace:*",
+    "@records-watch/database": "workspace:*",
+    "@records-watch/job-queue": "workspace:*",
+    "@records-watch/object-storage": "workspace:*",
+    "@records-watch/shared-types": "workspace:*",
+    "@records-watch/source-contracts": "workspace:*",
+    "@records-watch/source-registry": "workspace:*",
+    "pg": "^8.16.0"
+  },
+  "devDependencies": { "@types/pg": "^8.15.0" }
+}

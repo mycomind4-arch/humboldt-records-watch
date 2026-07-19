@@ -15,20 +15,11 @@ jobs:
       - uses: actions/checkout@v4
       - uses: pnpm/action-setup@v4
         with:
-          version: 11.0.0
+          version: 11.11.0
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - id: install
-        continue-on-error: true
-        run: pnpm install --no-frozen-lockfile --reporter=append-only > pnpm-install.log 2>&1
-      - if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: pnpm-install-log
-          path: pnpm-install.log
-      - if: steps.install.outcome == 'failure'
-        run: exit 1
+      - run: pnpm install --no-frozen-lockfile
       - run: pnpm test
       - run: pnpm typecheck
       - run: pnpm build

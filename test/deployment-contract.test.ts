@@ -1,0 +1,66 @@
+import { readFile } from "node:fs/promises";
+import { describe, expect, it } from "vitest";
+
+async function text(path: string): Promise<string> {
+  return readFile(new URL(`../${path}`, import.meta.url), "utf8");
+}
+
+describe("local deployment contract", () => {
+  it("defines the complete Slice 1 service topology", async () => {
+    const compose = await text("compose.yaml");
+    for (const service of [
+      "postgres:",
+      "minio:",
+      "minio-init:",
+      "clamav:",
+      "keycloak:",
+      "bootstrap:",
+      "api:",
+      "scheduler:",
+      "worker-http:",
+      "worker-processing:",
+      "web:",
+    ]) {
+      expect(compose).toContain(service);
+    }
+    expect(compose).toContain("condition: service_healthy");
+    expect(compose).toContain("condition: service_completed_successfully");
+  });
+
+  it("pins the identity provider and imports a deterministic development realm", async () => {
+    const compose = await text("compose.yaml");
+    const realm = await text("infra/keycloak/records-watch-realm.json");
+    expect(compose).toContain("quay.io/keycloak/keycloak:26.7.0");
+    expect(compose).toContain("--import-realm");
+    expect(realm).toContain('"realm": "records-watch"');
+    expect(realm).toContain('"clientId": "records-watch-web"');
+    expect(realm).toContain('"clientId": "records-watch-api"');
+    expect(realm).toContain('"username": "analyst"');
+  });
+
+  it("builds one non-root application image and selects runtime processes explicitly", async () => {
+    const dockerfile = await text("Dockerfile");
+    const entrypoint = await text("infra/docker/entrypoint.sh");
+    expect(dockerfile).toContain("USER node");
+    expect(dockerfile).toContain("HEALTHCHECK NONE");
+    for (const processName of [
+      "api",
+      "scheduler",
+      "worker-http",
+      "worker-processing",
+      "web",
+      "bootstrap",
+    ]) {
+      expect(entrypoint).toContain(`${processName})`);
+    }
+  });
+
+  it("keeps local demo secrets explicit and documents production replacement", async () => {
+    const environment = await text(".env.example");
+    const runbook = await text("docs/runbooks/local-stack.md");
+    expect(environment).toContain("LOCAL_DEMO_ONLY");
+    expect(runbook).toContain("Do not reuse the demo credentials");
+    expect(runbook).toContain("docker compose up --build");
+    expect(runbook).toContain("analyst");
+  });
+});

@@ -1,0 +1,20 @@
+{
+  "name": "@records-watch/app-bootstrap",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "test": "vitest run",
+    "typecheck": "tsc -p tsconfig.json --noEmit"
+  },
+  "dependencies": {
+    "@records-watch/audit-log": "workspace:*",
+    "@records-watch/database": "workspace:*",
+    "@records-watch/source-registry": "workspace:*",
+    "pg": "^8.16.3"
+  },
+  "devDependencies": {
+    "@types/pg": "^8.15.0"
+  }
+}

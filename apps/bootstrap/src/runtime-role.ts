@@ -60,6 +60,9 @@ export async function provisionRuntimeDatabaseRole(
       `grant usage, select, update on all sequences in schema public to ${RUNTIME_DATABASE_ROLE}`,
     );
     await client.query(
+      `grant execute on function public.resolve_provisioned_user(text) to ${RUNTIME_DATABASE_ROLE}`,
+    );
+    await client.query(
       `alter default privileges in schema public grant select, insert, update, delete on tables to ${RUNTIME_DATABASE_ROLE}`,
     );
     await client.query(

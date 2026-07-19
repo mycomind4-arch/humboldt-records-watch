@@ -4,5 +4,9 @@
   "private": true,
   "type": "module",
   "exports": {".": "./src/index.ts"},
-  "scripts": {"build": "tsc -p tsconfig.json", "test": "vitest run", "typecheck": "tsc -p tsconfig.json --noEmit"}
+  "scripts": {"build": "tsc -p tsconfig.json", "test": "vitest run", "typecheck": "tsc -p tsconfig.json --noEmit"},
+  "dependencies": {
+    "@aws-sdk/client-s3": "^3.850.0",
+    "@aws-sdk/s3-request-presigner": "^3.850.0"
+  }
 }

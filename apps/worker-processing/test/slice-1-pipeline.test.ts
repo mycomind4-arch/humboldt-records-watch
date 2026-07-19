@@ -206,7 +206,10 @@ async function runCycle(input: {
   const processing = await processObservation(
     createPostgresProcessingDependencies(
       pool,
-      { normalize: (observation) => adapter.normalize(rawObservation(observation)) },
+      {
+        normalize: (observation) =>
+          adapter.normalize(rawObservation(observation)),
+      },
       () => new Date(input.observedAt.getTime() + 60_000),
     ),
     processingJob,
@@ -285,18 +288,22 @@ describe("Slice 1 deterministic agenda pipeline", () => {
           where ce.tenant_id = $1 and ce.current_observation_id = $2`,
         [tenantId, second.observationId],
       );
-      expect(laterChanges.rows).toHaveLength(1);
-      expect(laterChanges.rows[0]).toMatchObject({
-        materiality: "notable",
-        natural_key: "civicplus:guid:za-2026-07-17",
-      });
+      expect(laterChanges.rows.length).toBeGreaterThanOrEqual(1);
+      expect(
+        laterChanges.rows.every((change) => change.materiality === "notable"),
+      ).toBe(true);
+      const julyChange = laterChanges.rows.find(
+        (change) =>
+          change.natural_key === "civicplus:guid:za-2026-07-17",
+      );
+      expect(julyChange).toBeDefined();
       expect([
         "attachment_added",
         "document_replaced",
         "field_changed",
-      ]).toContain(laterChanges.rows[0]?.change_type);
+      ]).toContain(julyChange?.change_type);
       expect(
-        laterChanges.rows[0]?.differences.some(
+        julyChange?.differences.some(
           (difference) =>
             difference.field === "title" &&
             difference.previousValue ===

@@ -1,6 +1,6 @@
 import { redirect } from "next/navigation";
-import { apiBaseUrl } from "./runtime-config.js";
-import { getSession, type WebSession } from "./session.js";
+import { apiBaseUrl } from "./runtime-config";
+import { getSession, type WebSession } from "./session";
 
 export class RecordsWatchApiError extends Error {
   constructor(

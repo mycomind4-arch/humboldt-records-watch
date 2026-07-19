@@ -59,9 +59,15 @@ export async function provisionRuntimeDatabaseRole(
     await client.query(
       `grant usage, select, update on all sequences in schema public to ${RUNTIME_DATABASE_ROLE}`,
     );
-    await client.query(
-      `grant execute on function public.resolve_provisioned_user(text) to ${RUNTIME_DATABASE_ROLE}`,
-    );
+    for (const signature of [
+      "public.resolve_provisioned_user(text)",
+      "public.list_schedulable_tenants()",
+      "public.list_queue_tenants(text)",
+    ]) {
+      await client.query(
+        `grant execute on function ${signature} to ${RUNTIME_DATABASE_ROLE}`,
+      );
+    }
     await client.query(
       `alter default privileges in schema public grant select, insert, update, delete on tables to ${RUNTIME_DATABASE_ROLE}`,
     );

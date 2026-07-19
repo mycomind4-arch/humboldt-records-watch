@@ -40,3 +40,4 @@ jobs:
       - run: pnpm test
       - run: pnpm typecheck
       - run: pnpm build
+      - run: docker build --tag humboldt-records-watch:ci .

@@ -13,6 +13,7 @@ const AppEnvSchema = z.object({
   CLAMAV_PORT: z.coerce.number().int().positive(),
   OIDC_ISSUER: z.string().url(),
   OIDC_AUDIENCE: z.string().min(1),
+  OIDC_JWKS_URI: z.string().url(),
   API_PORT: z.coerce.number().int().positive().default(3001),
 });
 

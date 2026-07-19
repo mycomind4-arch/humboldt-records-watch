@@ -1,13 +1,13 @@
 import { NextRequest, NextResponse } from "next/server";
-import { discoverOidc, pkceChallenge } from "../../../../lib/oidc.js";
+import { discoverOidc, pkceChallenge } from "../../../../lib/oidc";
 import {
   oidcClientId,
   webBaseUrl,
-} from "../../../../lib/runtime-config.js";
+} from "../../../../lib/runtime-config";
 import {
   randomBase64Url,
   setLoginState,
-} from "../../../../lib/session.js";
+} from "../../../../lib/session";
 
 function safeReturnTo(value: string | null): string {
   if (!value || !value.startsWith("/") || value.startsWith("//")) return "/";

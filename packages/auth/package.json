@@ -4,5 +4,12 @@
   "private": true,
   "type": "module",
   "exports": {".": "./src/index.ts"},
-  "scripts": {"build": "tsc -p tsconfig.json", "test": "vitest run", "typecheck": "tsc -p tsconfig.json --noEmit"}
+  "scripts": {"build": "tsc -p tsconfig.json", "test": "vitest run", "typecheck": "tsc -p tsconfig.json --noEmit"},
+  "dependencies": {
+    "jose": "^6.0.0",
+    "pg": "^8.16.3"
+  },
+  "devDependencies": {
+    "@types/pg": "^8.15.0"
+  }
 }

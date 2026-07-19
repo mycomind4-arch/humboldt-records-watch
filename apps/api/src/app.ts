@@ -17,6 +17,7 @@ import { registerChangeRoutes } from "./routes/changes.js";
 import { registerHealthRoutes } from "./routes/health.js";
 import { registerManualRunRoutes } from "./routes/manual-runs.js";
 import { registerSearchRunRoutes } from "./routes/search-runs.js";
+import { registerSessionRoutes } from "./routes/session.js";
 import { registerSourceRoutes } from "./routes/sources.js";
 
 export interface ApiRepository {
@@ -68,6 +69,7 @@ export function buildApp(dependencies: ApiDependencies): FastifyInstance {
   });
 
   registerHealthRoutes(app, dependencies);
+  registerSessionRoutes(app, dependencies);
   registerSourceRoutes(app, dependencies);
   registerSearchRunRoutes(app, dependencies);
   registerChangeRoutes(app, dependencies);

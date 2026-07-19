@@ -33,6 +33,17 @@ describe("OIDC identity token verification", () => {
     expect(claims.sub).toBe("11111111-1111-4111-8111-111111111111");
   });
 
+  it("accepts a JWKS-style key resolver", async () => {
+    const { privateKey, publicKey } = await generateKeyPair("RS256");
+    const token = await identityToken({ privateKey });
+    const claims = await verifyIdentityToken(token, nonce, {
+      issuer,
+      audience,
+      key: async () => publicKey,
+    });
+    expect(claims.sub).toBe("11111111-1111-4111-8111-111111111111");
+  });
+
   it("rejects a valid signature with the wrong nonce", async () => {
     const { privateKey, publicKey } = await generateKeyPair("RS256");
     const token = await identityToken({ privateKey, nonce: "wrong-nonce" });

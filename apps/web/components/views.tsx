@@ -1,9 +1,10 @@
+import type { ReactNode } from "react";
 import type {
   ChangeViewModel,
   SearchRunViewModel,
   SourceViewModel,
-} from "../lib/types.js";
-import { StatusBadge, humanizeStatus } from "./status-badge.js";
+} from "../lib/types";
+import { StatusBadge, humanizeStatus } from "./status-badge";
 
 function formatDate(value: string | null): string {
   if (!value) return "Not yet completed";
@@ -33,7 +34,7 @@ function SectionHeader({
 }: {
   title: string;
   description: string;
-  action?: React.ReactNode;
+  action?: ReactNode;
 }) {
   return (
     <div className="section-heading">

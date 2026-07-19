@@ -7,5 +7,16 @@
     "build": "tsc -p tsconfig.json",
     "test": "vitest run",
     "typecheck": "tsc -p tsconfig.json --noEmit"
+  },
+  "dependencies": {
+    "@records-watch/adapter-agendas": "workspace:*",
+    "@records-watch/audit-log": "workspace:*",
+    "@records-watch/change-detection": "workspace:*",
+    "@records-watch/config": "workspace:*",
+    "@records-watch/database": "workspace:*",
+    "@records-watch/job-queue": "workspace:*",
+    "@records-watch/shared-types": "workspace:*",
+    "@records-watch/source-contracts": "workspace:*",
+    "pg": "^8.16.3"
   }
 }

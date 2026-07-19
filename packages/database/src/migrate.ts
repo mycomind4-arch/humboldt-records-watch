@@ -5,7 +5,12 @@ import type { Pool } from "pg";
 import { createPool } from "./pool.js";
 
 const migrationDirectory = resolve(dirname(fileURLToPath(import.meta.url)), "../migrations");
-const migrations = ["001_foundation", "002_audit_chain", "003_acquisition_links"] as const;
+const migrations = [
+  "001_foundation",
+  "002_audit_chain",
+  "003_acquisition_links",
+  "004_provisioned_identity_lookup",
+] as const;
 
 async function ensureMigrationTable(pool: Pool): Promise<void> {
   await pool.query(`create table if not exists schema_migrations (version text primary key, applied_at timestamptz not null default now())`);

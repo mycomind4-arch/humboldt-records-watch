@@ -3,7 +3,6 @@ import { CivicPlusRssAdapter } from "@records-watch/adapter-agendas";
 import { loadEnv } from "@records-watch/config";
 import {
   createPool,
-  migrate,
   withTenantTransaction,
 } from "@records-watch/database";
 import { claimJobs } from "@records-watch/job-queue";
@@ -43,16 +42,13 @@ export async function runProcessingWorkerOnce(): Promise<number> {
   const env = loadEnv(process.env);
   const pool = createPool(env.DATABASE_URL);
   try {
-    await migrate(pool);
     const civicPlus = new CivicPlusRssAdapter();
     const dependencies = createPostgresProcessingDependencies(pool, {
       normalize: (observation) => civicPlus.normalize(toRawObservation(observation)),
     });
     const tenants = await pool.query<{ tenant_id: string }>(
-      `select distinct tenant_id
-         from search_jobs
-        where queue_name = 'normalization'
-          and status in ('queued','retrying','running')`,
+      "select tenant_id from public.list_queue_tenants($1)",
+      ["normalization"],
     );
 
     let processed = 0;

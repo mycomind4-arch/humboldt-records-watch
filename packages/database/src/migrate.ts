@@ -5,7 +5,7 @@ import type { Pool } from "pg";
 import { createPool } from "./pool.js";
 
 const migrationDirectory = resolve(dirname(fileURLToPath(import.meta.url)), "../migrations");
-const migrations = ["001_foundation"] as const;
+const migrations = ["001_foundation", "002_audit_chain"] as const;
 
 async function ensureMigrationTable(pool: Pool): Promise<void> {
   await pool.query(`
@@ -39,21 +39,23 @@ export async function migrate(pool: Pool): Promise<void> {
 
 export async function migrateDown(pool: Pool): Promise<void> {
   await ensureMigrationTable(pool);
-  const result = await pool.query<{ version: string }>("select version from schema_migrations order by applied_at desc limit 1");
-  const version = result.rows[0]?.version;
-  if (!version) return;
-  const sql = await readFile(resolve(migrationDirectory, `${version}.down.sql`), "utf8");
-  const client = await pool.connect();
-  try {
-    await client.query("begin");
-    await client.query(sql);
-    await client.query("delete from schema_migrations where version = $1", [version]);
-    await client.query("commit");
-  } catch (error) {
-    await client.query("rollback");
-    throw error;
-  } finally {
-    client.release();
+  const result = await pool.query<{ version: string }>(
+    "select version from schema_migrations order by applied_at desc, version desc",
+  );
+  for (const row of result.rows) {
+    const sql = await readFile(resolve(migrationDirectory, `${row.version}.down.sql`), "utf8");
+    const client = await pool.connect();
+    try {
+      await client.query("begin");
+      await client.query(sql);
+      await client.query("delete from schema_migrations where version = $1", [row.version]);
+      await client.query("commit");
+    } catch (error) {
+      await client.query("rollback");
+      throw error;
+    } finally {
+      client.release();
+    }
   }
 }
 

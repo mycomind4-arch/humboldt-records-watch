@@ -8,7 +8,7 @@
     "dev": "pnpm -r --parallel --if-present dev",
     "lint": "pnpm -r --if-present lint",
     "migrate": "pnpm --filter @records-watch/database migrate",
-    "test": "vitest run",
+    "test": "vitest run --maxWorkers=1 --no-file-parallelism",
     "typecheck": "pnpm -r --if-present typecheck"
   },
   "devDependencies": {

@@ -1,0 +1,205 @@
+name: humboldt-records-watch
+
+x-app-environment: &app-environment
+  NODE_ENV: production
+  DATABASE_URL: postgresql://records_watch:${POSTGRES_PASSWORD:-LOCAL_DEMO_ONLY_records_watch_db}@postgres:5432/records_watch
+  S3_ENDPOINT: http://minio:9000
+  S3_REGION: us-east-1
+  S3_ACCESS_KEY_ID: ${MINIO_ROOT_USER:-records-watch-local}
+  S3_SECRET_ACCESS_KEY: ${MINIO_ROOT_PASSWORD:-LOCAL_DEMO_ONLY_records_watch_minio}
+  S3_BUCKET: records-watch
+  S3_FORCE_PATH_STYLE: "true"
+  CLAMAV_HOST: clamav
+  CLAMAV_PORT: "3310"
+  OIDC_ISSUER: http://identity.localhost:8080/realms/records-watch
+  OIDC_AUDIENCE: records-watch-api
+  OIDC_JWKS_URI: http://identity.localhost:8080/realms/records-watch/protocol/openid-connect/certs
+
+x-application: &application
+  build:
+    context: .
+  image: humboldt-records-watch:local
+  restart: unless-stopped
+  extra_hosts:
+    - identity.localhost:host-gateway
+  environment:
+    <<: *app-environment
+
+services:
+  postgres:
+    image: postgres:17
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: records_watch
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-LOCAL_DEMO_ONLY_records_watch_db}
+      POSTGRES_DB: records_watch
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U records_watch -d records_watch"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  minio:
+    image: minio/minio:latest
+    restart: unless-stopped
+    command: server /data --console-address ":9001"
+    environment:
+      MINIO_ROOT_USER: ${MINIO_ROOT_USER:-records-watch-local}
+      MINIO_ROOT_PASSWORD: ${MINIO_ROOT_PASSWORD:-LOCAL_DEMO_ONLY_records_watch_minio}
+    ports:
+      - "9000:9000"
+      - "9001:9001"
+    volumes:
+      - minio-data:/data
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS http://localhost:9000/minio/health/live >/dev/null"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+
+  minio-init:
+    image: minio/mc:latest
+    restart: "no"
+    depends_on:
+      minio:
+        condition: service_healthy
+    entrypoint: ["/bin/sh", "-c"]
+    command:
+      - >-
+        mc alias set local http://minio:9000
+        "$${MINIO_ROOT_USER}" "$${MINIO_ROOT_PASSWORD}" &&
+        mc mb --ignore-existing local/records-watch &&
+        mc anonymous set none local/records-watch
+    environment:
+      MINIO_ROOT_USER: ${MINIO_ROOT_USER:-records-watch-local}
+      MINIO_ROOT_PASSWORD: ${MINIO_ROOT_PASSWORD:-LOCAL_DEMO_ONLY_records_watch_minio}
+
+  clamav:
+    image: clamav/clamav:1.4
+    restart: unless-stopped
+    volumes:
+      - clamav-data:/var/lib/clamav
+    healthcheck:
+      test: ["CMD-SHELL", "clamdscan --ping 1 >/dev/null 2>&1"]
+      interval: 15s
+      timeout: 10s
+      retries: 40
+      start_period: 60s
+
+  keycloak:
+    image: quay.io/keycloak/keycloak:26.7.0
+    restart: unless-stopped
+    command: ["start-dev", "--import-realm", "--health-enabled=true"]
+    environment:
+      KC_BOOTSTRAP_ADMIN_USERNAME: ${KEYCLOAK_ADMIN:-admin}
+      KC_BOOTSTRAP_ADMIN_PASSWORD: ${KEYCLOAK_ADMIN_PASSWORD:-LOCAL_DEMO_ONLY_records_watch_keycloak}
+      KC_HOSTNAME: http://identity.localhost:8080
+      KC_HTTP_ENABLED: "true"
+      KC_HEALTH_ENABLED: "true"
+    ports:
+      - "8080:8080"
+    volumes:
+      - ./infra/keycloak/records-watch-realm.json:/opt/keycloak/data/import/records-watch-realm.json:ro
+      - keycloak-data:/opt/keycloak/data
+    healthcheck:
+      test:
+        - CMD-SHELL
+        - >-
+          bash -c "exec 3<>/dev/tcp/127.0.0.1/9000;
+          printf 'GET /health/ready HTTP/1.1\r\nHost: localhost\r\nConnection: close\r\n\r\n' >&3;
+          grep -q '200 OK' <&3"
+      interval: 10s
+      timeout: 5s
+      retries: 30
+      start_period: 30s
+
+  bootstrap:
+    <<: *application
+    command: ["bootstrap"]
+    restart: "no"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      keycloak:
+        condition: service_healthy
+    environment:
+      <<: *app-environment
+      BOOTSTRAP_TENANT_NAME: Humboldt County Local Demo
+      BOOTSTRAP_OIDC_SUBJECT: 11111111-1111-4111-8111-111111111111
+      BOOTSTRAP_USER_EMAIL: analyst@records-watch.local
+      BOOTSTRAP_USER_DISPLAY_NAME: Local Records Analyst
+      BOOTSTRAP_USER_ROLE: analyst
+
+  api:
+    <<: *application
+    command: ["api"]
+    depends_on:
+      bootstrap:
+        condition: service_completed_successfully
+      keycloak:
+        condition: service_healthy
+    ports:
+      - "3001:3001"
+    healthcheck:
+      test:
+        - CMD
+        - node
+        - -e
+        - fetch('http://127.0.0.1:3001/health/ready').then(r=>{if(!r.ok)process.exit(1)}).catch(()=>process.exit(1))
+      interval: 10s
+      timeout: 5s
+      retries: 20
+
+  scheduler:
+    <<: *application
+    command: ["scheduler"]
+    depends_on:
+      bootstrap:
+        condition: service_completed_successfully
+
+  worker-http:
+    <<: *application
+    command: ["worker-http"]
+    depends_on:
+      bootstrap:
+        condition: service_completed_successfully
+      minio-init:
+        condition: service_completed_successfully
+      clamav:
+        condition: service_healthy
+
+  worker-processing:
+    <<: *application
+    command: ["worker-processing"]
+    depends_on:
+      bootstrap:
+        condition: service_completed_successfully
+      minio-init:
+        condition: service_completed_successfully
+
+  web:
+    <<: *application
+    command: ["web"]
+    depends_on:
+      api:
+        condition: service_healthy
+      keycloak:
+        condition: service_healthy
+    environment:
+      <<: *app-environment
+      API_BASE_URL: http://api:3001
+      WEB_BASE_URL: http://localhost:3000
+      OIDC_CLIENT_ID: records-watch-web
+      SESSION_SECRET: ${SESSION_SECRET:-LOCAL_DEMO_ONLY_records_watch_session_secret_32_chars}
+    ports:
+      - "3000:3000"
+
+volumes:
+  postgres-data:
+  minio-data:
+  clamav-data:
+  keycloak-data:

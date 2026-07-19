@@ -13,15 +13,35 @@ jobs:
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
-      - name: Start authenticated local stack
-        run: docker compose up --detach --build api web
-      - name: Verify identity, provisioning, API, source registry, and web protection
-        run: bash infra/smoke/local-stack-smoke.sh
+      - id: start
+        name: Start authenticated local stack
+        continue-on-error: true
+        run: |
+          set -o pipefail
+          docker compose up --detach --build api web 2>&1 | tee stack-start.log
+      - id: verify
+        name: Verify identity, provisioning, API, source registry, and web protection
+        if: steps.start.outcome == 'success'
+        continue-on-error: true
+        run: bash infra/smoke/local-stack-smoke.sh 2>&1 | tee stack-smoke.log
       - name: Capture service state
         if: always()
         run: |
-          docker compose ps --all
-          docker compose logs --no-color postgres keycloak bootstrap api web
+          docker compose ps --all > stack-ps.log 2>&1 || true
+          docker compose logs --no-color postgres keycloak bootstrap api web > stack-services.log 2>&1 || true
+      - name: Upload smoke evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: local-stack-smoke-evidence
+          path: |
+            stack-start.log
+            stack-smoke.log
+            stack-ps.log
+            stack-services.log
+      - name: Enforce smoke result
+        if: steps.start.outcome == 'failure' || steps.verify.outcome == 'failure'
+        run: exit 1
       - name: Stop local stack
         if: always()
         run: docker compose down --volumes --remove-orphans

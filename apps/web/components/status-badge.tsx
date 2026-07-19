@@ -3,11 +3,8 @@ interface StatusBadgeProps {
 }
 
 export function humanizeStatus(value: string): string {
-  return value
-    .split("_")
-    .filter(Boolean)
-    .map((part) => `${part.charAt(0).toUpperCase()}${part.slice(1)}`)
-    .join(" ");
+  const phrase = value.split("_").filter(Boolean).join(" ").toLowerCase();
+  return phrase ? `${phrase.charAt(0).toUpperCase()}${phrase.slice(1)}` : "Unknown";
 }
 
 export function StatusBadge({ value }: StatusBadgeProps) {

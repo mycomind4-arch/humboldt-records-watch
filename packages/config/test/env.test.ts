@@ -13,12 +13,18 @@ const valid = {
   CLAMAV_PORT: "3310",
   OIDC_ISSUER: "https://identity.example.test",
   OIDC_AUDIENCE: "records-watch-api",
+  OIDC_JWKS_URI: "https://identity.example.test/protocol/openid-connect/certs",
 };
 
 describe("loadEnv", () => {
   it("fails closed when a required secret is absent", () => {
     const { S3_SECRET_ACCESS_KEY: _, ...missingSecret } = valid;
     expect(() => loadEnv(missingSecret)).toThrow();
+  });
+
+  it("fails closed when the OIDC key endpoint is absent", () => {
+    const { OIDC_JWKS_URI: _, ...missingJwks } = valid;
+    expect(() => loadEnv(missingJwks)).toThrow();
   });
 
   it("coerces ports and path-style configuration", () => {

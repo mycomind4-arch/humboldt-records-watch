@@ -115,6 +115,22 @@ describe("authenticated monitoring API", () => {
     expect(response.statusCode).toBe(403);
   });
 
+  it("returns provisioned session context from the verified principal", async () => {
+    const response = await app.inject({
+      method: "GET",
+      url: "/api/session",
+      headers: { authorization: "Bearer analyst" },
+    });
+    expect(response.statusCode).toBe(200);
+    expect(response.json()).toEqual({
+      subject: "oidc|analyst",
+      tenantId: tenantA,
+      role: "analyst",
+      email: "analyst@example.test",
+      displayName: "analyst",
+    });
+  });
+
   it("ignores x-tenant-id and keeps another tenant source invisible", async () => {
     const response = await app.inject({
       method: "POST",

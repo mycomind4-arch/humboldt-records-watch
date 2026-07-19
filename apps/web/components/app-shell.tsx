@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import type { SessionUser } from "../lib/types.js";
+import type { SessionUser } from "../lib/types";
 
 const navigation = [
   { href: "/", label: "Discovery Dashboard", icon: "overview" },

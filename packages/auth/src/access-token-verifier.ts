@@ -44,11 +44,9 @@ export class OidcAccessTokenVerifier implements AccessTokenVerifier {
     private readonly pool: Pool,
     private readonly issuer: string,
     private readonly audience: string,
+    jwksUri: string,
   ) {
-    const normalizedIssuer = issuer.replace(/\/$/, "");
-    this.keySet = createRemoteJWKSet(
-      new URL(`${normalizedIssuer}/.well-known/jwks.json`),
-    );
+    this.keySet = createRemoteJWKSet(new URL(jwksUri));
   }
 
   async verify(token: string): Promise<AuthenticatedPrincipal> {

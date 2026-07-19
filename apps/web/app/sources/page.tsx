@@ -1,7 +1,7 @@
-import { AppShell } from "../../components/app-shell.js";
-import { PageHeader, SourcesTable } from "../../components/views.js";
-import { apiFetch, requireWebSession } from "../../lib/api-client.js";
-import type { SourceViewModel } from "../../lib/types.js";
+import { AppShell } from "../../components/app-shell";
+import { PageHeader, SourcesTable } from "../../components/views";
+import { apiFetch, requireWebSession } from "../../lib/api-client";
+import type { SourceViewModel } from "../../lib/types";
 
 export const dynamic = "force-dynamic";
 

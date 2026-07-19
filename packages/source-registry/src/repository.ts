@@ -46,62 +46,36 @@ export async function upsertSource(client: PoolClient, source: SourceInput): Pro
        enabled, access_level, health_status, crawl_policy, known_limitations
      ) values ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12::jsonb,$13::jsonb)
      on conflict (tenant_id, name) do update set
-       agency = excluded.agency,
-       source_type = excluded.source_type,
-       base_url = excluded.base_url,
-       feed_url = excluded.feed_url,
-       adapter_id = excluded.adapter_id,
-       adapter_version = excluded.adapter_version,
-       enabled = excluded.enabled,
-       access_level = excluded.access_level,
-       health_status = excluded.health_status,
-       crawl_policy = excluded.crawl_policy,
-       known_limitations = excluded.known_limitations,
+       agency = excluded.agency, source_type = excluded.source_type, base_url = excluded.base_url,
+       feed_url = excluded.feed_url, adapter_id = excluded.adapter_id,
+       adapter_version = excluded.adapter_version, enabled = excluded.enabled,
+       access_level = excluded.access_level, health_status = excluded.health_status,
+       crawl_policy = excluded.crawl_policy, known_limitations = excluded.known_limitations,
        updated_at = now()
      returning *`,
-    [
-      source.tenantId,
-      source.name,
-      source.agency,
-      source.sourceType,
-      source.baseUrl,
-      source.feedUrl,
-      source.adapterId,
-      source.adapterVersion,
-      source.enabled,
-      source.accessLevel,
-      source.healthStatus,
-      JSON.stringify(source.crawlPolicy),
-      JSON.stringify(source.knownLimitations),
-    ],
+    [source.tenantId, source.name, source.agency, source.sourceType, source.baseUrl, source.feedUrl,
+      source.adapterId, source.adapterVersion, source.enabled, source.accessLevel, source.healthStatus,
+      JSON.stringify(source.crawlPolicy), JSON.stringify(source.knownLimitations)],
   );
   const row = result.rows[0];
   if (!row) throw new Error("source upsert returned no row");
   return mapSource(row);
 }
 
-export async function getSourceByName(
-  client: PoolClient,
-  tenantId: string,
-  name: string,
-): Promise<Source | null> {
-  const result = await client.query<SourceRow>(
-    "select * from sources where tenant_id = $1 and name = $2",
-    [tenantId, name],
-  );
+export async function getSourceByName(client: PoolClient, tenantId: string, name: string): Promise<Source | null> {
+  const result = await client.query<SourceRow>("select * from sources where tenant_id = $1 and name = $2", [tenantId, name]);
+  return result.rows[0] ? mapSource(result.rows[0]) : null;
+}
+
+export async function getSourceById(client: PoolClient, tenantId: string, sourceId: string): Promise<Source | null> {
+  const result = await client.query<SourceRow>("select * from sources where tenant_id = $1 and id = $2", [tenantId, sourceId]);
   return result.rows[0] ? mapSource(result.rows[0]) : null;
 }
 
 export async function getEnabledSourcesDue(client: PoolClient, now: Date): Promise<Source[]> {
   const result = await client.query<SourceRow>(
-    `select *
-       from sources
-      where enabled = true
-        and health_status <> 'blocked'
-        and (
-          last_successful_run_at is null
-          or last_successful_run_at + make_interval(mins => (crawl_policy->>'intervalMinutes')::integer) <= $1
-        )
+    `select * from sources where enabled = true and health_status <> 'blocked'
+      and (last_successful_run_at is null or last_successful_run_at + make_interval(mins => (crawl_policy->>'intervalMinutes')::integer) <= $1)
       order by name`,
     [now],
   );

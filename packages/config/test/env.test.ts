@@ -7,6 +7,7 @@ const valid = {
   S3_ENDPOINT: "http://localhost:9000",
   S3_ACCESS_KEY_ID: "minio",
   S3_SECRET_ACCESS_KEY: "minio-secret",
+  S3_BUCKET: "records-watch",
   S3_FORCE_PATH_STYLE: "true",
   CLAMAV_HOST: "localhost",
   CLAMAV_PORT: "3310",

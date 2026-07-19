@@ -5,15 +5,10 @@ import type { Pool } from "pg";
 import { createPool } from "./pool.js";
 
 const migrationDirectory = resolve(dirname(fileURLToPath(import.meta.url)), "../migrations");
-const migrations = ["001_foundation", "002_audit_chain"] as const;
+const migrations = ["001_foundation", "002_audit_chain", "003_acquisition_links"] as const;
 
 async function ensureMigrationTable(pool: Pool): Promise<void> {
-  await pool.query(`
-    create table if not exists schema_migrations (
-      version text primary key,
-      applied_at timestamptz not null default now()
-    )
-  `);
+  await pool.query(`create table if not exists schema_migrations (version text primary key, applied_at timestamptz not null default now())`);
 }
 
 export async function migrate(pool: Pool): Promise<void> {
@@ -31,17 +26,13 @@ export async function migrate(pool: Pool): Promise<void> {
     } catch (error) {
       await client.query("rollback");
       throw error;
-    } finally {
-      client.release();
-    }
+    } finally { client.release(); }
   }
 }
 
 export async function migrateDown(pool: Pool): Promise<void> {
   await ensureMigrationTable(pool);
-  const result = await pool.query<{ version: string }>(
-    "select version from schema_migrations order by applied_at desc, version desc",
-  );
+  const result = await pool.query<{ version: string }>("select version from schema_migrations order by applied_at desc, version desc");
   for (const row of result.rows) {
     const sql = await readFile(resolve(migrationDirectory, `${row.version}.down.sql`), "utf8");
     const client = await pool.connect();
@@ -53,9 +44,7 @@ export async function migrateDown(pool: Pool): Promise<void> {
     } catch (error) {
       await client.query("rollback");
       throw error;
-    } finally {
-      client.release();
-    }
+    } finally { client.release(); }
   }
 }
 
@@ -63,14 +52,8 @@ async function main(): Promise<void> {
   const databaseUrl = process.env.DATABASE_URL;
   if (!databaseUrl) throw new Error("DATABASE_URL is required");
   const pool = createPool(databaseUrl);
-  try {
-    if (process.argv[2] === "down") await migrateDown(pool);
-    else await migrate(pool);
-  } finally {
-    await pool.end();
-  }
+  try { if (process.argv[2] === "down") await migrateDown(pool); else await migrate(pool); }
+  finally { await pool.end(); }
 }
 
-if (process.argv[1] === fileURLToPath(import.meta.url)) {
-  await main();
-}
+if (process.argv[1] === fileURLToPath(import.meta.url)) await main();

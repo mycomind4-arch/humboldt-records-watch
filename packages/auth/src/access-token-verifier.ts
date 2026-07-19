@@ -66,11 +66,7 @@ export class OidcAccessTokenVerifier implements AccessTokenVerifier {
     }
 
     const users = await this.pool.query<ProvisionedUserRow>(
-      `select id, tenant_id, oidc_subject, email, display_name, role
-         from users
-        where oidc_subject = $1
-        order by tenant_id
-        limit 2`,
+      "select * from public.resolve_provisioned_user($1)",
       [subject],
     );
     if (users.rowCount === 0) {

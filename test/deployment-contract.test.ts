@@ -35,6 +35,7 @@ describe("local deployment contract", () => {
     expect(realm).toContain('"realm": "records-watch"');
     expect(realm).toContain('"clientId": "records-watch-web"');
     expect(realm).toContain('"clientId": "records-watch-api"');
+    expect(realm).toContain('"clientId": "records-watch-smoke"');
     expect(realm).toContain('"username": "analyst"');
   });
 
@@ -62,5 +63,16 @@ describe("local deployment contract", () => {
     expect(runbook).toContain("Do not reuse the demo credentials");
     expect(runbook).toContain("docker compose up --build");
     expect(runbook).toContain("analyst");
+  });
+
+  it("smoke-tests real identity, provisioning, tenant API reads, source data, and web protection", async () => {
+    const smoke = await text("infra/smoke/local-stack-smoke.sh");
+    const workflow = await text(".github/workflows/local-stack-smoke.yml");
+    expect(smoke).toContain("records-watch-smoke");
+    expect(smoke).toContain("/api/session");
+    expect(smoke).toContain("/api/sources");
+    expect(smoke).toContain("Expected unauthenticated web redirect");
+    expect(workflow).toContain("docker compose up --detach --build api web");
+    expect(workflow).toContain("local-stack-smoke.sh");
   });
 });

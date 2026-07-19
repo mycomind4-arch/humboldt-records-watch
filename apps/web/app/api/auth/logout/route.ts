@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
-import { clearSession } from "../../../../lib/session.js";
-import { webBaseUrl } from "../../../../lib/runtime-config.js";
+import { clearSession } from "../../../../lib/session";
+import { webBaseUrl } from "../../../../lib/runtime-config";
 
 export async function GET(): Promise<NextResponse> {
   await clearSession();

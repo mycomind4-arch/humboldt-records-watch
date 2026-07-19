@@ -60,6 +60,12 @@ describe("local deployment contract", () => {
     const compose = await text("compose.yaml");
     const environment = await text(".env.example");
     const runbook = await text("docs/runbooks/local-stack.md");
+    const runtimeFiles = await Promise.all([
+      text("apps/api/src/server.ts"),
+      text("apps/scheduler/src/main.ts"),
+      text("apps/worker-http/src/main.ts"),
+      text("apps/worker-processing/src/main.ts"),
+    ]);
 
     expect(compose).toContain("postgresql://records_watch_app:");
     expect(compose).toContain("MIGRATION_DATABASE_URL: postgresql://records_watch:");
@@ -67,6 +73,9 @@ describe("local deployment contract", () => {
     expect(environment).toContain("POSTGRES_APP_PASSWORD=LOCAL_DEMO_ONLY");
     expect(runbook).toContain("non-owner `DATABASE_URL`");
     expect(runbook).toContain("row-level security applies");
+    for (const runtime of runtimeFiles) {
+      expect(runtime).not.toMatch(/\bmigrate\s*\(/);
+    }
   });
 
   it("keeps local demo secrets explicit and documents production replacement", async () => {

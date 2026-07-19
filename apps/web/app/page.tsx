@@ -1,11 +1,11 @@
-import { AppShell } from "../components/app-shell.js";
-import { DashboardView } from "../components/views.js";
-import { apiFetch, requireWebSession } from "../lib/api-client.js";
+import { AppShell } from "../components/app-shell";
+import { DashboardView } from "../components/views";
+import { apiFetch, requireWebSession } from "../lib/api-client";
 import type {
   ChangeViewModel,
   SearchRunViewModel,
   SourceViewModel,
-} from "../lib/types.js";
+} from "../lib/types";
 
 export const dynamic = "force-dynamic";
 

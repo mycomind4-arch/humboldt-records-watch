@@ -55,9 +55,19 @@ export async function verifyIdentityToken(
 ): Promise<JWTPayload & { sub: string }> {
   const issuer = options.issuer ?? oidcIssuer();
   const audience = options.audience ?? oidcClientId();
-  const key =
-    options.key ?? createRemoteJWKSet(new URL(oidcJwksUri()));
-  const verified = await jwtVerify(token, key, { issuer, audience });
+  const verifyOptions = { issuer, audience };
+
+  const verified =
+    typeof options.key === "function"
+      ? await jwtVerify(token, options.key, verifyOptions)
+      : options.key
+        ? await jwtVerify(token, options.key, verifyOptions)
+        : await jwtVerify(
+            token,
+            createRemoteJWKSet(new URL(oidcJwksUri())),
+            verifyOptions,
+          );
+
   if (typeof verified.payload.sub !== "string" || !verified.payload.sub) {
     throw new Error("OIDC identity token is missing sub");
   }

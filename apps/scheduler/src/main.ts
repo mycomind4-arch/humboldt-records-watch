@@ -2,7 +2,6 @@ import { setTimeout as sleep } from "node:timers/promises";
 import { loadEnv } from "@records-watch/config";
 import {
   createPool,
-  migrate,
   withTenantTransaction,
 } from "@records-watch/database";
 import {
@@ -17,13 +16,8 @@ export async function runSchedulerOnce(
   const env = loadEnv(process.env);
   const pool = createPool(env.DATABASE_URL);
   try {
-    await migrate(pool);
     const tenants = await pool.query<{ tenant_id: string }>(
-      `select distinct tenant_id
-         from sources
-        where enabled = true
-          and health_status <> 'disabled'
-        order by tenant_id`,
+      "select tenant_id from public.list_schedulable_tenants()",
     );
 
     const total: ScheduleResult = { examined: 0, queued: 0, skipped: 0 };

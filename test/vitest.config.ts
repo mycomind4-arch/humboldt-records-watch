@@ -1,13 +1,13 @@
-import { dirname, resolve } from "node:path";
+import { dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 import { defineConfig } from "vitest/config";
 
-const repositoryRoot = resolve(dirname(fileURLToPath(import.meta.url)), "..");
+const testRoot = dirname(fileURLToPath(import.meta.url));
 
 export default defineConfig({
-  root: repositoryRoot,
+  root: testRoot,
   test: {
     name: "workspace-contract",
-    include: ["test/**/*.test.ts"],
+    include: ["workspace-contract.test.ts"],
   },
 });

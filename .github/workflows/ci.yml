@@ -29,6 +29,7 @@ jobs:
       DATABASE_URL: postgresql://postgres:postgres@localhost:5432/records_watch_test
     steps:
       - uses: actions/checkout@v4
+      - run: docker compose config --quiet
       - uses: pnpm/action-setup@v4
         with:
           version: 11.11.0

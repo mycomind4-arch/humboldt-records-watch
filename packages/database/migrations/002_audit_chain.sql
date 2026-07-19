@@ -5,15 +5,16 @@ alter table audit_events
   add column canonicalization_version text;
 
 update audit_events
-set sequence = ordered.sequence,
+set sequence = ordered.event_sequence,
     previous_hash = repeat('0', 64),
-    event_hash = encode(digest(id::text, 'sha256'), 'hex'),
+    event_hash = encode(digest(audit_events.id::text, 'sha256'), 'hex'),
     canonicalization_version = 'records-watch-audit-v1'
 from (
-  select id, row_number() over (partition by tenant_id order by occurred_at, id) as sequence
-  from audit_events
+  select ae.id as event_id,
+         row_number() over (partition by ae.tenant_id order by ae.occurred_at, ae.id) as event_sequence
+  from audit_events ae
 ) ordered
-where audit_events.id = ordered.id;
+where audit_events.id = ordered.event_id;
 
 alter table audit_events
   alter column sequence set not null,

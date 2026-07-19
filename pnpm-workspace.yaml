@@ -1,5 +1,6 @@
 packages:
   - apps/api
+  - apps/bootstrap
   - apps/scheduler
   - apps/web
   - apps/worker-http

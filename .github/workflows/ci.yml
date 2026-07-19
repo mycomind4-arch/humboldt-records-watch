@@ -37,14 +37,5 @@ jobs:
           node-version: 22
       - run: pnpm install --no-frozen-lockfile
       - run: pnpm test
-      - id: typecheck
-        continue-on-error: true
-        run: pnpm typecheck > typecheck-output.log 2>&1
-      - if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: typecheck-output
-          path: typecheck-output.log
-      - if: steps.typecheck.outcome == 'failure'
-        run: exit 1
+      - run: pnpm typecheck
       - run: pnpm build

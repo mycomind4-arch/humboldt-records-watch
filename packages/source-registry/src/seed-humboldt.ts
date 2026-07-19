@@ -24,7 +24,7 @@ export const humboldtZoningAgendaSource = {
     "The feed may expose agenda metadata before every linked attachment is available.",
     "A completed feed check does not prove that no county record exists outside this source.",
   ],
-} as const;
+} satisfies Omit<Source, "id" | "tenantId">;
 
 export async function seedHumboldtAgendaSource(client: PoolClient, tenantId: string): Promise<Source> {
   const existing = await getSourceByName(client, tenantId, HUMBOLDT_ZONING_SOURCE_NAME);

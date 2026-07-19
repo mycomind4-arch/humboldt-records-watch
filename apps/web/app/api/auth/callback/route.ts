@@ -1,4 +1,3 @@
-import { decodeJwt } from "jose";
 import { NextRequest, NextResponse } from "next/server";
 import {
   apiBaseUrl,
@@ -6,7 +5,10 @@ import {
   oidcClientSecret,
   webBaseUrl,
 } from "../../../../lib/runtime-config";
-import { discoverOidc } from "../../../../lib/oidc";
+import {
+  discoverOidc,
+  verifyIdentityToken,
+} from "../../../../lib/oidc";
 import {
   consumeLoginState,
   randomBase64Url,
@@ -74,9 +76,11 @@ export async function GET(request: NextRequest): Promise<NextResponse> {
     return errorRedirect("OIDC token response is incomplete");
   }
 
-  const idClaims = decodeJwt(tokens.id_token);
-  if (idClaims.nonce !== login.nonce || typeof idClaims.sub !== "string") {
-    return errorRedirect("OIDC identity nonce is invalid");
+  let identity: Awaited<ReturnType<typeof verifyIdentityToken>>;
+  try {
+    identity = await verifyIdentityToken(tokens.id_token, login.nonce);
+  } catch {
+    return errorRedirect("OIDC identity token verification failed");
   }
 
   const contextResponse = await fetch(`${apiBaseUrl()}/api/session`, {
@@ -90,7 +94,7 @@ export async function GET(request: NextRequest): Promise<NextResponse> {
     return errorRedirect("Authenticated subject is not provisioned");
   }
   const context = (await contextResponse.json()) as ApiSessionContext;
-  if (context.subject !== idClaims.sub) {
+  if (context.subject !== identity.sub) {
     return errorRedirect("OIDC identity does not match the provisioned subject");
   }
 

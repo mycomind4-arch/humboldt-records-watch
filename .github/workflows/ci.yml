@@ -19,16 +19,7 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - id: install
-        continue-on-error: true
-        run: pnpm install --no-frozen-lockfile 2>&1 | tee install.log
-      - if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: pnpm-install-log
-          path: install.log
-      - if: steps.install.outcome == 'failure'
-        run: exit 1
+      - run: pnpm install --no-frozen-lockfile
       - run: pnpm test
       - run: pnpm typecheck
       - run: pnpm build

@@ -17,6 +17,9 @@ export async function provisionRuntimeDatabaseRole(
   try {
     await client.query("begin");
     await client.query(
+      "select pg_advisory_xact_lock(hashtextextended('records-watch-runtime-role', 0))",
+    );
+    await client.query(
       "select set_config('records_watch.runtime_password', $1, true)",
       [password],
     );

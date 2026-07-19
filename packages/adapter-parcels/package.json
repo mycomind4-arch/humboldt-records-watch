@@ -1,0 +1,17 @@
+{
+  "name": "@records-watch/adapter-parcels",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "exports": {".": "./src/index.ts"},
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "test": "vitest run",
+    "typecheck": "tsc -p tsconfig.json --noEmit"
+  },
+  "dependencies": {
+    "@records-watch/change-detection": "workspace:*",
+    "@records-watch/shared-types": "workspace:*",
+    "dbffile": "1.12.0"
+  }
+}

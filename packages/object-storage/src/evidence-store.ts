@@ -33,7 +33,8 @@ export interface EvidenceStore {
 }
 
 export function quarantineKey(input: { tenantId: string; sourceId: string; captureId: string }): string {
-  for (const value of Object.values(input)) {
+  const identifiers = [input.tenantId, input.sourceId, input.captureId];
+  for (const value of identifiers) {
     if (!/^[a-zA-Z0-9-]+$/.test(value)) throw new Error("storage identifiers must be opaque IDs");
   }
   return `quarantine/${input.tenantId}/${input.sourceId}/${input.captureId}`;

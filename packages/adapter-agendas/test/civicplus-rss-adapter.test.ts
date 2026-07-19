@@ -1,10 +1,12 @@
 import { readFile } from "node:fs/promises";
-import { resolve } from "node:path";
+import { dirname, resolve } from "node:path";
+import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 import type { RawObservation } from "@records-watch/shared-types";
 import { CivicPlusRssAdapter, SourceBoundaryError, assertAllowedSourceUrl } from "../src/index.js";
 
-const fixture = (name: string) => readFile(resolve("test/fixtures", name), "utf8");
+const testDirectory = dirname(fileURLToPath(import.meta.url));
+const fixture = (name: string) => readFile(resolve(testDirectory, "fixtures", name), "utf8");
 const adapter = new CivicPlusRssAdapter();
 const id = "5ce7c402-4cf1-4db2-a767-43b93f360d1f";
 const hash = "a".repeat(64);

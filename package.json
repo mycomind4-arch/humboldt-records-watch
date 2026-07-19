@@ -11,6 +11,9 @@
     "test": "vitest run --maxWorkers=1 --no-file-parallelism",
     "typecheck": "pnpm -r --if-present typecheck"
   },
+  "pnpm": {
+    "onlyBuiltDependencies": ["esbuild", "sharp"]
+  },
   "devDependencies": {
     "@types/node": "^22.0.0",
     "tsx": "^4.20.0",

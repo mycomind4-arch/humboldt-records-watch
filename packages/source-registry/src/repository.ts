@@ -44,7 +44,7 @@ export async function upsertSource(client: PoolClient, source: SourceInput): Pro
     `insert into sources (
        tenant_id, name, agency, source_type, base_url, feed_url, adapter_id, adapter_version,
        enabled, access_level, health_status, crawl_policy, known_limitations
-     ) values ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13)
+     ) values ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12::jsonb,$13::jsonb)
      on conflict (tenant_id, name) do update set
        agency = excluded.agency,
        source_type = excluded.source_type,
@@ -71,8 +71,8 @@ export async function upsertSource(client: PoolClient, source: SourceInput): Pro
       source.enabled,
       source.accessLevel,
       source.healthStatus,
-      source.crawlPolicy,
-      source.knownLimitations,
+      JSON.stringify(source.crawlPolicy),
+      JSON.stringify(source.knownLimitations),
     ],
   );
   const row = result.rows[0];

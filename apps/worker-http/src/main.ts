@@ -2,7 +2,7 @@ import { setTimeout as sleep } from "node:timers/promises";
 import { S3Client } from "@aws-sdk/client-s3";
 import { CivicPlusRssAdapter } from "@records-watch/adapter-agendas";
 import { loadEnv } from "@records-watch/config";
-import { createPool, migrate, withTenantTransaction } from "@records-watch/database";
+import { createPool, withTenantTransaction } from "@records-watch/database";
 import { claimJobs } from "@records-watch/job-queue";
 import { S3EvidenceStore } from "@records-watch/object-storage";
 import {
@@ -16,7 +16,6 @@ export async function runWorkerOnce(): Promise<number> {
   const env = loadEnv(process.env);
   const pool = createPool(env.DATABASE_URL);
   try {
-    await migrate(pool);
     const s3 = new S3Client({
       endpoint: env.S3_ENDPOINT,
       region: env.S3_REGION,
@@ -30,9 +29,8 @@ export async function runWorkerOnce(): Promise<number> {
     const repository = new PostgresSourceDiscoveryRepository(pool);
     const queue = new PostgresSourceDiscoveryQueue(pool);
     const tenants = await pool.query<{ tenant_id: string }>(
-      `select distinct tenant_id from search_jobs
-        where queue_name = 'source-discovery'
-          and status in ('queued','retrying','running')`,
+      "select tenant_id from public.list_queue_tenants($1)",
+      ["source-discovery"],
     );
     let processed = 0;
     for (const tenant of tenants.rows) {

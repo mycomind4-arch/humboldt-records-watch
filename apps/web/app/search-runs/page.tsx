@@ -1,7 +1,7 @@
-import { AppShell } from "../../components/app-shell.js";
-import { PageHeader, SearchRunsTable } from "../../components/views.js";
-import { apiFetch, requireWebSession } from "../../lib/api-client.js";
-import type { SearchRunViewModel } from "../../lib/types.js";
+import { AppShell } from "../../components/app-shell";
+import { PageHeader, SearchRunsTable } from "../../components/views";
+import { apiFetch, requireWebSession } from "../../lib/api-client";
+import type { SearchRunViewModel } from "../../lib/types";
 
 export const dynamic = "force-dynamic";
 

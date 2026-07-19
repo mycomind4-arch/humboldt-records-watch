@@ -1,0 +1,27 @@
+name: Local Stack Smoke
+
+on:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - name: Start authenticated local stack
+        run: docker compose up --detach --build api web
+      - name: Verify identity, provisioning, API, source registry, and web protection
+        run: bash infra/smoke/local-stack-smoke.sh
+      - name: Capture service state
+        if: always()
+        run: |
+          docker compose ps --all
+          docker compose logs --no-color postgres keycloak bootstrap api web
+      - name: Stop local stack
+        if: always()
+        run: docker compose down --volumes --remove-orphans

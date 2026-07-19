@@ -12,6 +12,7 @@ export async function startServer(): Promise<void> {
       pool,
       env.OIDC_ISSUER,
       env.OIDC_AUDIENCE,
+      env.OIDC_JWKS_URI,
     ),
     repository: new PostgresApiRepository(pool),
     now: () => new Date(),

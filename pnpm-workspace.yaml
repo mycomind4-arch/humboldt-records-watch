@@ -1,6 +1,21 @@
 packages:
-  - apps/*
-  - packages/*
+  - apps/api
+  - apps/scheduler
+  - apps/web
+  - apps/worker-http
+  - apps/worker-processing
+  - packages/auth
+  - packages/audit-log
+  - packages/adapter-agendas
+  - packages/change-detection
+  - packages/config
+  - packages/database
+  - packages/document-safety
+  - packages/job-queue
+  - packages/object-storage
+  - packages/source-contracts
+  - packages/source-registry
+  - packages/shared-types
 
 allowBuilds:
   esbuild: true

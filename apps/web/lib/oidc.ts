@@ -1,5 +1,5 @@
 import { createHash } from "node:crypto";
-import { oidcIssuer } from "./runtime-config.js";
+import { oidcIssuer } from "./runtime-config";
 
 export interface OidcDiscovery {
   authorization_endpoint: string;

@@ -18,11 +18,12 @@ afterAll(async () => {
 });
 
 describe("runtime database role", () => {
-  it("uses a non-owner login whose reads and writes are constrained by tenant RLS", async () => {
+  it("uses a non-owner login constrained by RLS with a narrow identity lookup", async () => {
     const password = `runtime-role-test-${Date.now()}-secure`;
     await provisionRuntimeDatabaseRole(ownerPool, password);
 
     const suffix = Date.now().toString(36);
+    const subject = `runtime-subject-${suffix}`;
     const tenantA = (
       await ownerPool.query<{ id: string }>(
         "insert into tenants(name) values ($1) returning id",
@@ -35,6 +36,16 @@ describe("runtime database role", () => {
         [`Runtime Tenant B ${suffix}`],
       )
     ).rows[0]!.id;
+
+    const provisioned = (
+      await ownerPool.query<{ id: string }>(
+        `insert into users(
+           tenant_id, oidc_subject, email, display_name, role
+         ) values ($1,$2,$3,$4,'analyst')
+         returning id`,
+        [tenantA, subject, `analyst-${suffix}@example.test`, "Runtime Analyst"],
+      )
+    ).rows[0]!;
 
     await ownerPool.query(
       `insert into sources(
@@ -52,6 +63,21 @@ describe("runtime database role", () => {
     const runtimePool = createPool(runtimeUrl.toString());
     const client = await runtimePool.connect();
     try {
+      const resolved = await client.query<{
+        id: string;
+        tenant_id: string;
+        oidc_subject: string;
+        role: string;
+      }>("select * from public.resolve_provisioned_user($1)", [subject]);
+      expect(resolved.rows).toEqual([
+        expect.objectContaining({
+          id: provisioned.id,
+          tenant_id: tenantA,
+          oidc_subject: subject,
+          role: "analyst",
+        }),
+      ]);
+
       await client.query("begin");
       await client.query("select set_config('app.tenant_id', $1, true)", [tenantA]);
 

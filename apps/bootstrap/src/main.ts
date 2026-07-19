@@ -3,6 +3,7 @@ import {
   bootstrapRecordsWatch,
   type BootstrapRole,
 } from "./bootstrap.js";
+import { provisionRuntimeDatabaseRole } from "./runtime-role.js";
 
 const roles = new Set<BootstrapRole>([
   "viewer",
@@ -19,6 +20,10 @@ function required(name: string): string {
   return value;
 }
 
+function migrationDatabaseUrl(): string {
+  return process.env.MIGRATION_DATABASE_URL?.trim() || required("DATABASE_URL");
+}
+
 function roleFromEnvironment(): BootstrapRole {
   const role = required("BOOTSTRAP_USER_ROLE") as BootstrapRole;
   if (!roles.has(role)) throw new Error("BOOTSTRAP_USER_ROLE is invalid");
@@ -26,9 +31,10 @@ function roleFromEnvironment(): BootstrapRole {
 }
 
 async function main(): Promise<void> {
-  const pool = createPool(required("DATABASE_URL"));
+  const pool = createPool(migrationDatabaseUrl());
   try {
     await migrate(pool);
+    await provisionRuntimeDatabaseRole(pool, required("DATABASE_APP_PASSWORD"));
     const result = await bootstrapRecordsWatch(pool, {
       tenantName: required("BOOTSTRAP_TENANT_NAME"),
       oidcSubject: required("BOOTSTRAP_OIDC_SUBJECT"),

@@ -56,6 +56,19 @@ describe("local deployment contract", () => {
     }
   });
 
+  it("keeps database ownership out of long-running application services", async () => {
+    const compose = await text("compose.yaml");
+    const environment = await text(".env.example");
+    const runbook = await text("docs/runbooks/local-stack.md");
+
+    expect(compose).toContain("postgresql://records_watch_app:");
+    expect(compose).toContain("MIGRATION_DATABASE_URL: postgresql://records_watch:");
+    expect(compose).toContain("DATABASE_APP_PASSWORD:");
+    expect(environment).toContain("POSTGRES_APP_PASSWORD=LOCAL_DEMO_ONLY");
+    expect(runbook).toContain("non-owner `DATABASE_URL`");
+    expect(runbook).toContain("row-level security applies");
+  });
+
   it("keeps local demo secrets explicit and documents production replacement", async () => {
     const environment = await text(".env.example");
     const runbook = await text("docs/runbooks/local-stack.md");

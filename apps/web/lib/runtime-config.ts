@@ -23,3 +23,7 @@ export function oidcClientId(): string {
 export function oidcClientSecret(): string | null {
   return process.env.OIDC_CLIENT_SECRET?.trim() || null;
 }
+
+export function oidcJwksUri(): string {
+  return required("OIDC_JWKS_URI");
+}

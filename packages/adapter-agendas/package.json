@@ -4,5 +4,11 @@
   "private": true,
   "type": "module",
   "exports": {".": "./src/index.ts"},
-  "scripts": {"build": "tsc -p tsconfig.json", "test": "vitest run", "typecheck": "tsc -p tsconfig.json --noEmit"}
+  "scripts": {"build": "tsc -p tsconfig.json", "test": "vitest run", "typecheck": "tsc -p tsconfig.json --noEmit"},
+  "dependencies": {
+    "@records-watch/shared-types": "workspace:*",
+    "@records-watch/source-contracts": "workspace:*",
+    "cheerio": "^1.1.0",
+    "fast-xml-parser": "^5.2.0"
+  }
 }

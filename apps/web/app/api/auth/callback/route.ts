@@ -1,12 +1,17 @@
 import { decodeJwt } from "jose";
 import { NextRequest, NextResponse } from "next/server";
-import { apiBaseUrl, oidcClientId, oidcClientSecret, webBaseUrl } from "../../../../lib/runtime-config.js";
-import { discoverOidc } from "../../../../lib/oidc.js";
+import {
+  apiBaseUrl,
+  oidcClientId,
+  oidcClientSecret,
+  webBaseUrl,
+} from "../../../../lib/runtime-config";
+import { discoverOidc } from "../../../../lib/oidc";
 import {
   consumeLoginState,
   randomBase64Url,
   setSession,
-} from "../../../../lib/session.js";
+} from "../../../../lib/session";
 
 interface TokenResponse {
   access_token?: string;

@@ -1,0 +1,14 @@
+{
+  "name": "@records-watch/archive-safety",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "exports": {".": "./src/index.ts"},
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "test": "vitest run",
+    "typecheck": "tsc -p tsconfig.json --noEmit"
+  },
+  "dependencies": {"yauzl": "3.4.0"},
+  "devDependencies": {"@types/yauzl": "3.4.0", "yazl": "3.3.1"}
+}
